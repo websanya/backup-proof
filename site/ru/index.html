@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'self'; form-action 'none';">
+  <meta name="referrer" content="no-referrer">
+  <meta id="meta-theme-color" name="theme-color" content="#f4ede0">
+  <title>backup-proof · Проверка снимков Restic, обязательных файлов и дрейфа конфигов</title>
+  <meta name="description" content="Python CLI без сторонних зависимостей для проверки свежести снимков Restic, наличия обязательных файлов внутри снимка и правок локальных конфигов. Отдает JSON, метрики Prometheus и пинги Healthchecks.">
+  <link rel="canonical" href="https://websanya.github.io/backup-proof/ru/">
+  <link rel="alternate" hreflang="en" href="https://websanya.github.io/backup-proof/">
+  <link rel="alternate" hreflang="ru" href="https://websanya.github.io/backup-proof/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://websanya.github.io/backup-proof/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-48x48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="backup-proof">
+  <meta property="og:title" content="backup-proof · Проверка снимков Restic, обязательных файлов и дрейфа конфигов">
+  <meta property="og:description" content="Python CLI без сторонних зависимостей для проверки свежести снимков Restic, наличия обязательных файлов внутри снимка и правок локальных конфигов. Отдает JSON, метрики Prometheus и пинги Healthchecks.">
+  <meta property="og:url" content="https://websanya.github.io/backup-proof/ru/">
+  <meta property="og:image" content="https://websanya.github.io/backup-proof/og-image-ru.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="backup-proof · Проверка снимков Restic, обязательных файлов и дрейфа конфигов">
+  <meta name="twitter:description" content="Python CLI без сторонних зависимостей для проверки свежести снимков Restic, наличия обязательных файлов внутри снимка и правок локальных конфигов. Отдает JSON, метрики Prometheus и пинги Healthchecks.">
+  <meta name="twitter:image" content="https://websanya.github.io/backup-proof/og-image-ru.png">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "backup-proof",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS",
+      "softwareVersion": "0.1.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://websanya.github.io/backup-proof/ru/",
+      "codeRepository": "https://github.com/websanya/backup-proof",
+      "description": "Python CLI без сторонних зависимостей для проверки свежести снимков Restic, наличия обязательных файлов внутри снимка и правок локальных конфигов. Отдает JSON, метрики Prometheus и пинги Healthchecks.",
+      "author": {
+        "@id": "https://websanya.ru/#author"
+      },
+      "inLanguage": "ru"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://websanya.ru/#author",
+      "name": "Alexander Goncharov",
+      "alternateName": "websanya",
+      "url": "https://websanya.ru",
+      "sameAs": [
+        "https://github.com/websanya",
+        "https://websanya.github.io/",
+        "https://t.me/websanya_echo"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "websanya OSS",
+          "item": "https://websanya.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "backup-proof",
+          "item": "https://websanya.github.io/backup-proof/ru/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Заменяет ли backup-proof команду restic check --read-data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Нет. backup-proof доказывает свежесть снимка, присутствие обязательных файлов и отсутствие более свежих правок локальных конфигов. Целостность блоков репозитория по-прежнему проверяет периодический restic check."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Куда класть RESTIC_REPOSITORY и пароль репозитория?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "В отдельный EnvironmentFile с правами 0600 для systemd или через LoadCredential. В TOML-конфиг пароли и ключи хранилища не добавляются."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Можно ли отдавать метрики одновременно в Zabbix и Prometheus?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Да. Флаг --output записывает JSON для Zabbix или своих агентов, а --textfile в тот же запуск атомарно обновляет .prom файл для node_exporter."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="https://websanya.github.io/backup-proof/ru/">
+        <img class="brand-mark" src="../favicon.svg" alt="" width="28" height="28">
+        <span>backup-proof</span>
+      </a>
+      <nav class="nav-controls" aria-label="Site navigation">
+        <a class="pill-link" href="https://websanya.github.io/">Все проекты</a>
+        <a class="pill-link" href="https://github.com/websanya/backup-proof">GitHub</a>
+        <a class="pill-link" href="../index.html" hreflang="en">EN</a>
+        <button
+          id="theme-toggle"
+          class="theme-btn"
+          type="button"
+          data-label-system="Тема: авто"
+          data-label-light="Тема: светлая"
+          data-label-dark="Тема: темная"
+        >Тема: авто</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div class="hero">
+      <p class="eyebrow">Python 3.12+ · Stdlib only · v0.1.0</p>
+      <h1>Доказательство того, что Restic-бэкап действительно актуален</h1>
+      <p class="lead">Код выхода 0 от restic backup говорит только о завершении процесса. backup-proof проверяет свежесть снимка, наличие нужных файлов внутри него и отсутствие локальных правок, сделанных уже после снимка.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/websanya/backup-proof">Открыть на GitHub</a>
+        <a class="btn btn-secondary" href="https://github.com/websanya/backup-proof/releases">Релизы и SHA256</a>
+      </div>
+      <div class="meta-strip">
+        <span>0 сторонних зависимостей</span>
+        <span>JSON + Prometheus textfile</span>
+        <span>Healthchecks без редиректов</span>
+        <span>Лицензия MIT</span>
+      </div>
+    </div>
+
+    <section aria-labelledby="sec-checks">
+      <h2 id="sec-checks">Что именно проверяется</h2>
+      <div class="grid-2">
+        <article class="card">
+          <span class="status-tag">stale / no_snapshot</span>
+          <h3>Свежесть снимка</h3>
+          <p>Вызывает restic snapshots --json с фильтрами host и tags, выбирает самый свежий снимок по метке времени и сверяет его с max_age_seconds (по умолчанию 30 ч).</p>
+        </article>
+        <article class="card">
+          <span class="status-tag">last_ok_skew</span>
+          <h3>Сверка с локальным маркером</h3>
+          <p>Если задан last_ok_file, сравнивает mtime файла с меткой снимка в окне max_skew_seconds, чтобы поймать расхождение между таймером и репозиторием.</p>
+        </article>
+        <article class="card">
+          <span class="status-tag">missing_paths</span>
+          <h3>Файлы внутри снимка</h3>
+          <p>Выполняет restic ls --json и убеждается, что каждый путь из required_paths присутствует в снимке именно как обычный файл, а не пропал и не подменен каталогом.</p>
+        </article>
+        <article class="card">
+          <span class="status-tag">config_newer</span>
+          <h3>Дрейф локальных конфигов</h3>
+          <p>Сравнивает mtime локальных файлов из watch_mtime_paths со временем снимка. Если конфиг поправили после ночного бэкапа, проверка сразу поднимет флаг.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-quick">
+      <h2 id="sec-quick">Быстрый старт</h2>
+      <div class="code-card">
+        <div class="code-head">
+          <span>Установка и запуск в один проход (JSON + Prometheus textfile)</span>
+          <button
+            class="copy-btn"
+            type="button"
+            data-copy-target="code-install"
+            data-copy-label="Копировать"
+            data-copied-label="Скопировано"
+          >Копировать</button>
+        </div>
+        <pre><code id="code-install">python3 -m venv /opt/backup-proof/venv
+/opt/backup-proof/venv/bin/pip install backup-proof-0.1.0-py3-none-any.whl
+
+/opt/backup-proof/venv/bin/backup-proof \
+  --config /etc/backup-proof/config.toml \
+  --format json \
+  --output /var/lib/backup-proof/status.json \
+  --textfile /var/lib/node_exporter/textfile_collector/backup_proof.prom</code></pre>
+      </div>
+      <div class="code-card">
+        <div class="code-head">
+          <span>/etc/backup-proof/config.toml</span>
+          <button
+            class="copy-btn"
+            type="button"
+            data-copy-target="code-cfg"
+            data-copy-label="Копировать"
+            data-copied-label="Скопировано"
+          >Копировать</button>
+        </div>
+        <pre><code id="code-cfg">restic_bin = &quot;restic&quot;
+restic_args = [&quot;--no-lock&quot;]
+host = &quot;app-server-01&quot;
+tags = [&quot;nightly&quot;]
+max_age_seconds = 108000
+last_ok_file = &quot;/var/lib/backup-job/last-ok&quot;
+max_skew_seconds = 300
+
+required_paths = [
+  &quot;/etc/app/config.yaml&quot;,
+  &quot;/var/backups/postgres/latest.sql.gz&quot;,
+]
+
+watch_mtime_paths = [
+  &quot;/etc/app/config.yaml&quot;,
+  &quot;/etc/systemd/system/app.service&quot;,
+]</code></pre>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-exit">
+      <h2 id="sec-exit">Статусы и коды выхода</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Статус</th>
+              <th>Код выхода</th>
+              <th>Когда срабатывает</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ok</code></td>
+              <td><code>0</code></td>
+              <td>Снимок свежий, все required_paths на месте, локальные конфиги не новее снимка.</td>
+            </tr>
+            <tr>
+              <td><code>config_newer</code></td>
+              <td><code>1</code></td>
+              <td>Один или несколько файлов из watch_mtime_paths изменялись после снимка.</td>
+            </tr>
+            <tr>
+              <td><code>missing_paths</code></td>
+              <td><code>1</code></td>
+              <td>Часть путей из required_paths отсутствует в снимке или не является файлом.</td>
+            </tr>
+            <tr>
+              <td><code>stale</code></td>
+              <td><code>1</code></td>
+              <td>Снимок старше max_age_seconds или last_ok_file разошелся больше max_skew_seconds.</td>
+            </tr>
+            <tr>
+              <td><code>no_snapshot</code></td>
+              <td><code>1</code></td>
+              <td>В репозитории нет ни одного снимка, подходящего под фильтры host/tags.</td>
+            </tr>
+            <tr>
+              <td><code>error</code></td>
+              <td><code>1 / 2</code></td>
+              <td>Ошибка запуска restic или недоступный локальный файл (код 2 при невалидном конфиге).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-faq">
+      <h2 id="sec-faq">Частые вопросы</h2>
+      <div class="faq-list">
+        <details class="faq">
+          <summary>Заменяет ли backup-proof команду restic check --read-data?</summary>
+          <p>Нет. backup-proof доказывает свежесть снимка, присутствие обязательных файлов и отсутствие более свежих правок локальных конфигов. Целостность блоков репозитория по-прежнему проверяет периодический restic check.</p>
+        </details>
+        <details class="faq">
+          <summary>Куда класть RESTIC_REPOSITORY и пароль репозитория?</summary>
+          <p>В отдельный EnvironmentFile с правами 0600 для systemd или через LoadCredential. В TOML-конфиг пароли и ключи хранилища не добавляются.</p>
+        </details>
+        <details class="faq">
+          <summary>Можно ли отдавать метрики одновременно в Zabbix и Prometheus?</summary>
+          <p>Да. Флаг --output записывает JSON для Zabbix или своих агентов, а --textfile в тот же запуск атомарно обновляет .prom файл для node_exporter.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>Автор: Александр Гончаров (websanya). Лицензия MIT.</span>
+      <div class="footer-links">
+          <a href="https://websanya.github.io/">Хаб проектов</a>
+          <a href="https://github.com/websanya/backup-proof">GitHub</a>
+          <a href="https://websanya.github.io/backup-proof/ru/index.md">Markdown</a>
+          <a href="https://websanya.github.io/backup-proof/llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Example configuration for backup-proof
+# Copy to /etc/backup-proof/config.toml (chmod 0640) and provide Restic
+# credentials via RESTIC_REPOSITORY and RESTIC_PASSWORD_FILE in the environment.
+
+restic_bin = "restic"
+restic_args = ["--no-lock"]
+
+# Optional snapshot filters passed to `restic snapshots --json`
+host = "app-server-01"
+tags = ["nightly"]
+
+# Maximum allowed age of the latest matching snapshot (default: 108000 = 30h)
+max_age_seconds = 108000
+
+# Optional local marker file touched when the backup job finishes cleanly.
+# If set, backup-proof verifies that the marker mtime matches snapshot time
+# within max_skew_seconds.
+last_ok_file = "/var/lib/backup-job/last-ok"
+max_skew_seconds = 300
+
+# Subprocess timeout for each restic invocation
+timeout_seconds = 120
+
+# Absolute file paths that MUST exist as regular files inside the latest snapshot
+required_paths = [
+  "/etc/app/config.yaml",
+  "/var/backups/postgres/latest.sql.gz",
+]
+
+# Local files whose mtime must NOT be newer than the latest snapshot.
+# Catches silent config edits that have not been captured by a backup yet.
+watch_mtime_paths = [
+  "/etc/app/config.yaml",
+  "/etc/systemd/system/app.service",
+]
+
+# Prometheus metric prefix (default: "backup_proof")
+metric_prefix = "backup_proof"
+
+# Optional Healthchecks ping URL (can also be supplied via --healthchecks-url)
+# healthchecks_url = "https://hc-ping.com/00000000-0000-0000-0000-000000000000"

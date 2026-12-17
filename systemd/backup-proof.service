@@ -1,0 +1,44 @@
+[Unit]
+Description=Verify Restic backup snapshot freshness, required files, and config drift
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=backup-proof
+Group=backup-proof
+TimeoutStartSec=300
+StateDirectory=backup-proof
+StateDirectoryMode=0750
+CacheDirectory=backup-proof
+CacheDirectoryMode=0750
+Environment=RESTIC_CACHE_DIR=/var/cache/backup-proof
+# Prefer LoadCredential=restic_password:/etc/backup-proof/restic.password with
+# Environment=RESTIC_PASSWORD_FILE=%d/restic_password where systemd >= 250.
+EnvironmentFile=/etc/backup-proof/restic.env
+ExecStart=/opt/backup-proof/current/bin/backup-proof \
+  --config /etc/backup-proof/config.toml \
+  --format json \
+  --output /var/lib/backup-proof/status.json \
+  --textfile /var/lib/node_exporter/textfile_collector/backup_proof.prom
+
+# Hardening (note: disable ProtectHome if watch_mtime_paths includes files under /home)
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+LockPersonality=yes
+ReadWritePaths=/var/lib/node_exporter/textfile_collector
+UMask=0027

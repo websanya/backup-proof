@@ -1,0 +1,25 @@
+# backup-proof
+
+> Zero-dependency Python 3.12+ CLI that proves Restic backups are fresh, contain required files, and have no newer local config edits.
+
+## Canonical pages
+
+- English overview: https://websanya.github.io/backup-proof/
+- Russian overview: https://websanya.github.io/backup-proof/ru/
+- Markdown (EN): https://websanya.github.io/backup-proof/index.md
+- Markdown (RU): https://websanya.github.io/backup-proof/ru/index.md
+- Source repository: https://github.com/websanya/backup-proof
+- Project hub: https://websanya.github.io/
+
+## Core checks
+
+- Snapshot freshness against `max_age_seconds` via `restic snapshots --json`.
+- Optional alignment with `last_ok_file` mtime within `max_skew_seconds`.
+- Required regular-file presence inside the latest snapshot via `restic ls --json`.
+- Local config drift check comparing `watch_mtime_paths` against snapshot time.
+
+## Output formats
+
+- Structured JSON (`--format json`, `--output`, `schema_version = 1`).
+- Prometheus textfile exposition (`--format prom`, `--textfile`).
+- Healthchecks ping (`--healthchecks-url`) with HTTP redirects disabled.

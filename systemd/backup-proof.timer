@@ -1,0 +1,10 @@
+[Unit]
+Description=Run backup-proof verification hourly
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=120
+Persistent=yes
+
+[Install]
+WantedBy=timers.target
