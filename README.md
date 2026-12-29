@@ -2,6 +2,11 @@
 
 [Русская версия](README.ru.md) | [Project page](https://websanya.github.io/backup-proof/)
 
+[![CI](https://github.com/websanya/backup-proof/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/websanya/backup-proof/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/websanya/backup-proof)](https://github.com/websanya/backup-proof/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Python: 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB)](pyproject.toml)
+
 A small Python CLI that verifies Restic backups by inspecting the latest snapshot, checking required files inside it, and flagging local configs modified after that snapshot was taken.
 
 Exit code `0` from `restic backup` tells you the command finished. It does not prove that a specific dump landed in the snapshot, that a systemd timer ran on schedule, or that someone did not edit `/etc/app/config.yaml` three hours after the nightly run. `backup-proof` checks all three and emits structured JSON, Prometheus textfile metrics, and optional Healthchecks pings.
@@ -159,6 +164,10 @@ backup_proof_info{version="0.1.0"} 1
 ## Systemd integration
 
 Hardened unit templates live in [`systemd/backup-proof.service`](systemd/backup-proof.service) and [`systemd/backup-proof.timer`](systemd/backup-proof.timer). The service runs as an unprivileged user with `ProtectSystem=strict`, `PrivateTmp=yes`, and write access scoped to `/var/lib/backup-proof` and `/var/lib/node_exporter/textfile_collector`.
+
+---
+
+[Support backup-proof on Boosty](https://boosty.to/websanya)
 
 ## License
 

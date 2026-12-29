@@ -2,6 +2,11 @@
 
 [English version](README.md) | [Страница проекта](https://websanya.github.io/backup-proof/ru/)
 
+[![CI](https://github.com/websanya/backup-proof/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/websanya/backup-proof/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/websanya/backup-proof)](https://github.com/websanya/backup-proof/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Python: 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB)](pyproject.toml)
+
 Небольшая Python-утилита, которая проверяет бэкапы Restic по последнему снимку, ищет внутри обязательные файлы и находит локальные конфиги, измененные уже после создания снимка.
 
 Код выхода `0` от `restic backup` означает только то, что команда завершилась. Он не доказывает, что конкретный дамп базы попал внутрь снимка, что таймер отработал по расписанию и что никто не правил `/etc/app/config.yaml` через три часа после ночного запуска. `backup-proof` проверяет все три условия и отдает структурированный JSON, метрики для Prometheus textfile collector и опциональный пинг в Healthchecks.
@@ -100,6 +105,10 @@ backup-proof \
 ## Интеграция с systemd
 
 Готовые юниты лежат в [`systemd/backup-proof.service`](systemd/backup-proof.service) и [`systemd/backup-proof.timer`](systemd/backup-proof.timer). Сервис запускается от непривилегированного пользователя с `ProtectSystem=strict`, `PrivateTmp=yes` и правом записи только в `/var/lib/backup-proof` и `/var/lib/node_exporter/textfile_collector`.
+
+---
+
+[Поддержать разработку backup-proof на Boosty](https://boosty.to/websanya)
 
 ## Лицензия
 
